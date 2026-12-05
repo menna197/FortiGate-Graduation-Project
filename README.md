@@ -30,13 +30,38 @@ The evaluation license limits each firewall to three policies. Each firewall use
 
 [View the final Branch firewall policies](Screenshots/branch-final-firewall-policies.png)
 
-## VPN
+## Site-to-site IPsec VPN
 
-Both IPsec phases came up. HQ received 10 of 10 ping replies from the Branch endpoint, and the Branch endpoint received five replies in the reverse direction. Each tunnel monitor showed its traffic counter increase to 2.52 kB.
+The two sites are joined by a custom route-based IPsec tunnel over the WAN bridge (port1). Each firewall has one tunnel interface, and the Phase 2 selectors mirror each other.
 
-The VPN uses DES with IKEv1 Aggressive Mode because of the evaluation license limits. This configuration is for isolated lab use only.
+| Setting | HQ | Branch |
+|---|---|---|
+| Tunnel name | `ToBranch` | `ToHQ` |
+| Remote gateway | 10.0.0.2 | 10.0.0.1 |
+| Phase 2 local / remote | 192.168.10.0/24 / 192.168.20.0/24 | 192.168.20.0/24 / 192.168.10.0/24 |
+
+Both ends use the same settings:
+
+- IKE version 1, Aggressive Mode, pre-shared key authentication
+- Phase 1 proposal: DES with SHA256, Diffie-Hellman groups 20 and 21, key lifetime 86400 seconds
+- Phase 2: DES with SHA256, PFS and replay detection enabled, DH groups 20 and 21
+- NAT Traversal disabled and Dead Peer Detection set to On Idle
+
+The evaluation license restricts the available encryption options, so this lab uses DES and IKEv1 Aggressive Mode. This configuration is for isolated lab use only. A production deployment should use IKEv2 with a strong proposal such as AES-GCM.
+
+![HQ VPN tunnel authentication and Phase 1 settings](Screenshots/vpn-hq-phase1-auth.png)
+
+![HQ Phase 1 key lifetime and the Phase 2 selector for ToBranch](Screenshots/vpn-hq-phase1-phase2.png)
+
+### Verification
+
+Both phases came up. HQ received 10 of 10 ping replies from the Branch endpoint, and the Branch endpoint received five replies in the reverse direction. Each tunnel monitor showed its traffic counter increase to 2.52 kB.
+
+![HQ IPsec monitor with Phase 1 and Phase 2 up and 2.52 kB transferred](Screenshots/vpn-hq-tunnel-monitor.png)
 
 ![HQ Kali ping receives all ten replies from the Branch endpoint](Screenshots/vpn-hq-to-branch.png)
+
+[View the Branch IPsec monitor](Screenshots/vpn-branch-tunnel-monitor.png)
 
 [View the Branch-to-HQ ping](Screenshots/vpn-branch-to-hq.png)
 
