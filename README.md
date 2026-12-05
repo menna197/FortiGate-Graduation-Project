@@ -1,14 +1,12 @@
 # FortiGate Network Security Project
 
-We built a headquarters (HQ) and branch lab for the Creativa FortiOS 7.6 Administrator graduation project. We connected the two LANs with a route-based IPsec VPN and tested local user authentication, static URL filtering, and HTTP file filtering at HQ.
+A headquarters (HQ) and branch lab built for the Creativa FortiOS 7.6 Administrator graduation project. The two LANs are connected with a route-based IPsec VPN. At HQ, the lab also covers local user authentication, static URL filtering, and HTTP file filtering.
 
 The [editable Word report](Documentation/FortiGate-Graduation-Project.docx) is the main project documentation. The [PDF copy](Documentation/FortiGate-Graduation-Project.pdf) has the same report and screenshots.
 
 ## Lab topology
 
-We ran two FortiGate KVM appliances on EVE-NG in VMware Workstation Pro. Both ran FortiOS 7.6.8 build 3744 under Permanent Evaluation licenses. Kali Linux at HQ provided a browser for the authentication and filtering tests. The branch used VPCS.
-
-The diagram shows the final lab layout described in the report.
+Two FortiGate KVM appliances run on EVE-NG inside VMware Workstation Pro. Both run FortiOS 7.6.8 build 3744 under Permanent Evaluation licenses. A Kali Linux machine at HQ provides the browser for the authentication and filtering tests. The branch endpoint is a VPCS.
 
 ```mermaid
 flowchart LR
@@ -22,33 +20,35 @@ flowchart LR
     Cloud --- NAT["VMware NAT<br/>192.168.23.2"]
 ```
 
-The available EVE-NG screenshot shows the original WAN layout before we added Cloud0 and switched HQ to Kali.
-
-![Original EVE-NG topology showing the WAN bridge, both FortiGates, and the two endpoints](Screenshots/eve-ng-original-topology.png)
+![EVE-NG topology showing both FortiGates, the WAN bridge, the MGMT cloud, and the two endpoints](Screenshots/eve-ng-topology.png)
 
 ## Firewall policies and routing
 
-The evaluation license limited each firewall to three policies. We used one Internet policy with source NAT and two VPN policies with NAT disabled. Each firewall had a static route through its tunnel to the remote LAN. Both routes were active at administrative distance 10.
+The evaluation license limits each firewall to three policies. Each firewall uses one Internet policy with source NAT and two VPN policies with NAT disabled. Each firewall also has a static route through its tunnel to the remote LAN, and both routes are active at administrative distance 10.
 
 ![HQ firewall policy list showing the Internet policy and the two VPN directions](Screenshots/hq-final-firewall-policies.png)
 
 [View the final Branch firewall policies](Screenshots/branch-final-firewall-policies.png)
 
-## VPN and local authentication
+## VPN
 
-Both IPsec phases came up. We received 10 of 10 ping replies from HQ to Branch and five replies in the reverse direction. Each tunnel monitor showed its traffic counter increase to 2.52 kB.
+Both IPsec phases came up. HQ received 10 of 10 ping replies from the Branch endpoint, and the Branch endpoint received five replies in the reverse direction. Each tunnel monitor showed its traffic counter increase to 2.52 kB.
+
+The VPN uses DES with IKEv1 Aggressive Mode because of the evaluation license limits. This configuration is for isolated lab use only.
 
 ![HQ Kali ping receives all ten replies from the Branch endpoint](Screenshots/vpn-hq-to-branch.png)
 
 [View the Branch-to-HQ ping](Screenshots/vpn-branch-to-hq.png)
 
-At HQ, we added the local group `HQ-Employees` to the existing Internet policy. The portal rejected an incorrect login, a valid login appeared in Firewall Users, and clearing the session prompted another login. The evaluation VPN proposal used legacy encryption, and we used HTTP for the portal during isolated lab testing.
+## Local authentication
+
+The local group `HQ-Employees` is added to the existing HQ Internet policy. The captive portal rejects an incorrect login, a valid login appears in Firewall Users, and clearing the session prompts for a login again. The portal runs over HTTP during isolated lab testing.
 
 ![HQ firewall user monitor shows the authenticated local user and group](Screenshots/hq-authenticated-user.png)
 
 ## Web and file filtering
 
-The static URL rule blocked `example.com` and its favicon. The HTTP file rule blocked the `HW2Data.zip` download. NeverSSL still loaded. The File Filter rule also listed EXE, which we left outside the transfer test.
+The static URL rule blocks `example.com` and its favicon. The HTTP file rule blocks the `HW2Data.zip` download. NeverSSL still loads. The File Filter rule also lists EXE, which was not part of the transfer test.
 
 ![FortiGate block page identifies the static URL rule for example.com](Screenshots/hq-web-filter-block.png)
 
